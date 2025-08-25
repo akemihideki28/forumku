@@ -24,4 +24,15 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
 });
 
+// Kategori
+Route::get('/categories', function () {
+    return view('categories.index');
+})->name('categories.index');
+
+// Notifikasi
+Route::get('/notifications', function () {
+    return view('notifications.index');
+})->name('notifications.index');
+
+
 require __DIR__.'/auth.php';

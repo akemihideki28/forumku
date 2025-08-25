@@ -32,7 +32,7 @@
         <div class="relative w-full max-w-5xl bg-white/70 dark:bg-gray-800/70 backdrop-blur-xl shadow-2xl rounded-2xl p-6 sm:p-8 lg:p-10 border border-white/30" data-aos="fade-in" data-aos-duration="1000">
 
             <header class="flex justify-between items-center mb-10">
-                <a href="/" class="text-2xl font-bold text-gray-900 dark:text-white">ForumKita</a>
+                <a href="/" class="text-2xl font-extrabold bg-gradient-to-r from-indigo-500 via-purple-500 to-pink-500 bg-clip-text text-transparent">Mozi</a>
                 <nav class="flex items-center gap-4 text-sm">
                     @auth
                         <a href="{{ url('/dashboard') }}" class="px-4 py-2 bg-indigo-600 text-white rounded-md hover:bg-indigo-700 transition duration-300">
@@ -144,8 +144,8 @@
         </div>
 
         <footer class="w-full max-w-5xl text-center mt-8 text-white/70 text-sm">
-            <p>&copy; {{ date('Y') }} ForumKita. Seluruh Hak Cipta Dilindungi.</p>
-            <p class="mt-1">Dibuat dengan ❤️ menggunakan Laravel.</p>
+            <p>&copy; {{ date('Y') }} Mozi Forum. Semua Hak Dilindungi.</p>
+            <p class="mt-1">Powered by ❤️ dari komunitas Mozi.</p>
         </footer>
     </div>
 
