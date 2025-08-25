@@ -4,7 +4,12 @@
     <div class="flex items-center justify-center h-16 border-b border-gray-200 dark:border-gray-700 shrink-0 px-4">
         <a href="{{ route('dashboard') }}" 
         class="flex items-center text-2xl font-bold text-gray-800 dark:text-white hover:text-blue-600 dark:hover:text-blue-400 transition-colors duration-200">
-            <span class="mr-2">🌐</span> Mozi
+<span class="mr-2">
+    <img src="{{ asset('images/Mozi.png') }}" alt="Mozi Logo" class="w-20 h-20 inline">
+</span>
+
+
+
         </a>
     </div>
 
