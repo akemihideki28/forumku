@@ -14,6 +14,7 @@ class Thread extends Model
         'body',
         'user_id',
         'category_id',
+        'file', 
     ];
 
     // Relasi ke User (pembuat thread)
@@ -27,4 +28,10 @@ class Thread extends Model
     {
         return $this->belongsTo(Category::class);
     }
+    //komentar
+    public function comments()
+    {
+        return $this->hasMany(Comment::class);
+    }
+
 }

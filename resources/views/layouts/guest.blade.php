@@ -40,7 +40,7 @@
             
             <div>
                 <a href="/" class="text-4xl font-bold text-white">
-                    ForumKita
+                    Mozi
                 </a>
             </div>
 
