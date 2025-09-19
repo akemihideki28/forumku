@@ -72,20 +72,19 @@
                         </div>
                     @endif
 
-                <!-- Footer Thread -->
-<div class="mt-5 flex items-center justify-between text-sm">
-    <!-- Badge kategori -->
-    <span class="px-3 py-1 rounded-full text-xs font-medium bg-indigo-100 text-indigo-600 dark:bg-indigo-900 dark:text-indigo-300">
-        {{ $thread->category->name ?? 'Umum' }}
-    </span>
-    
-    <!-- Jumlah komentar (real) + tombol Diskusi -->
-    <a href="{{ route('forum.show', $thread) }}" 
-       class="text-gray-500 dark:text-gray-400 flex items-center gap-1 hover:text-indigo-600">
-        💭 {{ $thread->comments->count() }} komentar
-    </a>
-</div>
-
+                    <!-- Footer Thread -->
+                    <div class="mt-5 flex items-center justify-between text-sm">
+                    <!-- Badge kategori -->
+                    <span class="px-3 py-1 rounded-full text-xs font-medium bg-indigo-100 text-indigo-600 dark:bg-indigo-900 dark:text-indigo-300">
+                        {{ $thread->category->name ?? 'Umum' }}
+                    </span>
+                    <!-- Jumlah komentar (real) + tombol Diskusi -->
+                        <a href="{{ route('forum.show', $thread) }}" 
+                        class="text-gray-500 dark:text-gray-400 flex items-center gap-1 hover:text-indigo-600">
+                            💭 {{ $thread->comments->count() }} komentar
+                        </a>
+                    </div>
+                </div>
             @empty
                 <div class="col-span-full text-gray-600 dark:text-gray-300 italic text-center py-16">
                     Belum ada thread yang dibuat. 🚀 <br>
