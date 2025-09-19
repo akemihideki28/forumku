@@ -57,4 +57,26 @@ class ProfileController extends Controller
 
         return Redirect::to('/');
     }
+     public function updateAvatar(Request $request)
+    {
+        $request->validate([
+            'avatar' => 'required|image|mimes:jpg,jpeg,png,webp|max:2048',
+        ]);
+
+        $user = Auth::user();
+
+        // Simpan file avatar
+        $path = $request->file('avatar')->store('avatars', 'public');
+
+        // Hapus avatar lama kalau ada
+        if ($user->avatar && \Storage::disk('public')->exists($user->avatar)) {
+            \Storage::disk('public')->delete($user->avatar);
+        }
+
+        // Update user
+        $user->avatar = $path;
+        $user->save();
+
+        return back()->with('status', 'Avatar updated successfully!');
+    }
 }

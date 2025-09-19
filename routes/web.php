@@ -7,6 +7,7 @@ use App\Http\Controllers\ForumController;
 use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\CommentController;
+use App\Http\Controllers\UserController;
 
 Route::get('/', function () {
     return view('welcome');
@@ -29,6 +30,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::patch('/', [ProfileController::class, 'update'])->name('update');
         Route::delete('/', [ProfileController::class, 'destroy'])->name('destroy');
     });
+    Route::post('/profile/avatar', [ProfileController::class, 'updateAvatar'])->name('profile.avatar');
 
     // Categories
     Route::prefix('categories')->name('categories.')->group(function () {
@@ -47,9 +49,12 @@ Route::middleware(['auth', 'verified'])->group(function () {
 });
 
 //komentar
-
 Route::post('/threads/{thread}/comments', [CommentController::class, 'store'])
     ->name('comments.store')
     ->middleware('auth');
+
+//relasi ke profile user
+Route::get('/users/{user}', [UserController::class, 'show'])->name('users.show');
+
 
 require __DIR__.'/auth.php';

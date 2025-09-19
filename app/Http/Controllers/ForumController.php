@@ -24,7 +24,7 @@ class ForumController extends Controller
 {
     $request->validate([
         'title'       => 'required|string|max:255',
-        'body'        => 'required',
+        'body'        => 'nullable|string',
         'category_id' => 'required|exists:categories,id',
         'file'        => 'nullable|file|mimes:jpg,jpeg,png,gif,webp,pdf,doc,docx,xlsx,pptx|max:2048',
     ]);

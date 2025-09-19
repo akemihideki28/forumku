@@ -55,7 +55,11 @@
         <div x-data="{ open: false }" class="relative">
             <!-- Dropdown Trigger -->
             <button @click="open = !open" class="w-full flex items-center text-left p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors duration-200 group">
-                <img src="{{ 'https://i.pravatar.cc/40?u=' . Auth::id() }}" alt="Avatar" class="w-10 h-10 rounded-full mr-3 shrink-0 ring-2 ring-gray-300 dark:ring-gray-600 group-hover:ring-indigo-500 transition-all">
+            <img src="{{ Auth::user()->avatar 
+                    ? asset('storage/' . Auth::user()->avatar) 
+                    : 'https://ui-avatars.com/api/?name=' . urlencode(Auth::user()->name) . '&background=6366F1&color=fff&size=128' }}" 
+                alt="{{ Auth::user()->name }}" 
+                class="w-10 h-10 rounded-full mr-3 shrink-0 ring-2 ring-gray-300 dark:ring-gray-600 group-hover:ring-indigo-500 transition-all">
                 <div class="flex-grow overflow-hidden">
                     <div class="font-bold text-sm text-gray-800 dark:text-white truncate">{{ Auth::user()->name }}</div>
                     <div class="text-xs text-gray-500 dark:text-gray-400 truncate">{{ Auth::user()->email }}</div>

@@ -28,28 +28,49 @@
                             hover:shadow-2xl hover:-translate-y-1 transition-all duration-300">
                     
                     <!-- Judul Thread -->
-                    <a href="{{ route('forum.show', $thread) }}" 
-                       class="block text-xl font-semibold text-indigo-600 dark:text-indigo-400 group-hover:underline line-clamp-2">
-                        {{ $thread->title }}
-                    </a>
+                    <div class="p-4">
+                        <h2 class="font-bold text-lg text-purple-600">
+                            <a href="{{ route('forum.show', $thread->id) }}">
+                                {{ $thread->title }}
+                            </a>
+                        </h2>
+
+                        {{-- kalau ada isi thread, tampilkan --}}
+                        @if($thread->body)
+                            <p class="text-gray-700 mt-2">
+                                {{ Str::limit($thread->body, 150) }}
+                            </p>
+                        @endif
+                    </div>
+
                     
-                    <!-- Info User + Waktu -->
-                    <div class="flex items-center gap-3 mt-4">
-                        <!-- Avatar User -->
-                        <div class="w-10 h-10 rounded-full bg-gradient-to-r from-indigo-500 to-purple-500 
-                                    flex items-center justify-center text-white font-bold shadow-md">
-                            {{ strtoupper(substr($thread->user->name, 0, 1)) }}
-                        </div>
+                    
+              <!-- Info User + Waktu -->
+                 <div class="flex items-center gap-3 mt-4">
+                    <a href="{{ route('users.show', $thread->user) }}" class="flex items-center gap-3 group">
+                        <!-- Avatar -->
+                        @if ($thread->user->avatar)
+                            <img src="{{ asset('storage/' . $thread->user->avatar) }}" 
+                                alt="{{ $thread->user->name }}" 
+                                class="w-10 h-10 rounded-full object-cover shadow-md group-hover:ring-2 group-hover:ring-indigo-500 transition">
+                        @else
+                            <div class="w-10 h-10 rounded-full bg-gradient-to-r from-indigo-500 to-purple-500 
+                                        flex items-center justify-center text-white font-bold shadow-md">
+                                {{ strtoupper(substr($thread->user->name, 0, 1)) }}
+                            </div>
+                        @endif
+
+                        <!-- Nama + Waktu -->
                         <div>
-                            <p class="text-sm text-gray-700 dark:text-gray-300">
+                            <p class="text-sm text-gray-700 dark:text-gray-300 group-hover:underline">
                                 oleh <span class="font-medium">{{ $thread->user->name }}</span>
                             </p>
                             <span class="text-xs text-gray-500">
                                 {{ $thread->created_at->diffForHumans() }}
                             </span>
                         </div>
-                    </div>
-
+                    </a>
+                </div>
                     <!-- File/Gambar kalau ada -->
                     @if ($thread->file)
                         <div class="mt-4">

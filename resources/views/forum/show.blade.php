@@ -38,17 +38,25 @@
             @endif
         </div>
 
-   <!-- Komentar -->
-<div class="mt-8">
-    <h3 class="text-lg font-semibold text-gray-800 dark:text-gray-200 mb-4">Komentar</h3>
+                <!-- Komentar -->
+                <div class="mt-8">
+                    <h3 class="text-lg font-semibold text-gray-800 dark:text-gray-200 mb-4">Komentar</h3>
 
-    <div class="space-y-4">
-        @forelse ($thread->comments as $comment)
-            <div class="flex gap-3 p-4 bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700">
-                <!-- Avatar -->
-                <div class="w-10 h-10 rounded-full bg-gradient-to-r from-indigo-500 to-purple-500 flex items-center justify-center text-white font-bold">
-                    {{ strtoupper(substr($comment->user->name, 0, 1)) }}
-                </div>
+                    <div class="space-y-4">
+                        @forelse ($thread->comments as $comment)
+                            <div class="flex gap-3 p-4 bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700">
+                <!-- Avatar Komentator -->
+                @if ($comment->user->avatar)
+                    <img src="{{ asset('storage/' . $comment->user->avatar) }}" 
+                        alt="{{ $comment->user->name }}" 
+                        class="w-10 h-10 rounded-full object-cover shadow-md">
+                @else
+                    <div class="w-10 h-10 rounded-full bg-gradient-to-r from-indigo-500 to-purple-500 
+                                flex items-center justify-center text-white font-bold">
+                        {{ strtoupper(substr($comment->user->name, 0, 1)) }}
+                    </div>
+                @endif
+
 
                 <!-- Isi Komentar -->
                 <div class="flex-1">

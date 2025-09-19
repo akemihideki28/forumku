@@ -1,66 +1,83 @@
 {{-- resources/views/profile/edit.blade.php --}}
 <x-app-layout>
     <x-slot name="header">
-        <h2 class="font-semibold text-2xl text-gray-800 dark:text-gray-200 leading-tight">
-            My Profile
-        </h2>
+        <div class="relative h-40 bg-gradient-to-r from-indigo-600 to-purple-600 rounded-xl shadow-lg">
+            <div class="absolute bottom-4 left-6 flex items-center space-x-4">
+                {{-- Avatar --}}
+                <div class="relative">
+                    <img src="{{ $user->avatar ? asset('storage/' . $user->avatar) : 'https://ui-avatars.com/api/?name=' . $user->name . '&background=6366F1&color=fff&size=128' }}"
+                         class="h-24 w-24 rounded-full object-cover ring-4 ring-white shadow-xl">
+                    
+                    <form action="{{ route('profile.avatar') }}" method="POST" enctype="multipart/form-data"
+                        class="absolute bottom-0 right-0">
+                        @csrf
+                        <label class="flex items-center gap-1 bg-white/80 dark:bg-gray-700 text-gray-700 dark:text-gray-200 
+                                    px-2 py-1 text-xs rounded-full cursor-pointer shadow hover:bg-white hover:scale-105 transition">
+                            ✏️ Ubah
+                            <input type="file" name="avatar" class="hidden" onchange="this.form.submit()">
+                        </label>
+                    </form>
+
+                </div>
+                <div>
+                    <h2 class="text-2xl font-bold text-white">{{ $user->name }}</h2>
+                    <p class="text-indigo-100">{{ $user->email }}</p>
+                    <span class="inline-block mt-1 px-3 py-1 text-xs font-semibold bg-white/20 text-white rounded-full">
+                        Member sejak {{ $user->created_at->format('F Y') }}
+                    </span>
+                </div>
+            </div>
+        </div>
     </x-slot>
 
-    <div class="py-8">
-        <div class="max-w-5xl mx-auto sm:px-6 lg:px-8">
-
-            {{-- Profile Card --}}
-            <div class="bg-white dark:bg-gray-900 rounded-2xl shadow p-8 mb-8 flex items-center space-x-6">
-                <img src="https://ui-avatars.com/api/?name={{ Auth::user()->name }}&background=6366F1&color=fff&size=128" 
-                     class="h-24 w-24 rounded-full ring-4 ring-indigo-500 shadow-lg">
-
-                <div>
-                    <h3 class="text-2xl font-bold text-gray-900 dark:text-white">
-                        {{ Auth::user()->name }}
-                    </h3>
-                    <p class="text-gray-500 dark:text-gray-400">{{ Auth::user()->email }}</p>
-                    <p class="text-sm text-gray-400 dark:text-gray-500">Member since {{ Auth::user()->created_at->format('F Y') }}</p>
-                </div>
+    <div class="py-8" x-data="{ tab: 'info' }">
+        <div class="max-w-6xl mx-auto sm:px-6 lg:px-8 grid grid-cols-1 md:grid-cols-4 gap-6">
+            
+            {{-- Sidebar Navigation --}}
+            <div class="bg-white dark:bg-gray-900 rounded-xl shadow p-6 space-y-4">
+                <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-2">Pengaturan</h3>
+                <ul class="space-y-2">
+                    <li>
+                        <button @click="tab = 'info'" 
+                            :class="tab === 'info' ? 'bg-indigo-100 text-indigo-700 dark:bg-indigo-700/20 dark:text-indigo-300' : 'text-gray-600 dark:text-gray-300 hover:text-indigo-600'"
+                            class="w-full text-left px-3 py-2 rounded-lg font-medium">
+                            📄 Profile Info
+                        </button>
+                    </li>
+                    <li>
+                        <button @click="tab = 'password'" 
+                            :class="tab === 'password' ? 'bg-indigo-100 text-indigo-700 dark:bg-indigo-700/20 dark:text-indigo-300' : 'text-gray-600 dark:text-gray-300 hover:text-indigo-600'"
+                            class="w-full text-left px-3 py-2 rounded-lg font-medium">
+                            🔑 Change Password
+                        </button>
+                    </li>
+                    <li>
+                        <button @click="tab = 'delete'" 
+                            :class="tab === 'delete' ? 'bg-red-100 text-red-700 dark:bg-red-700/20 dark:text-red-300' : 'text-gray-600 dark:text-gray-300 hover:text-red-600'"
+                            class="w-full text-left px-3 py-2 rounded-lg font-medium">
+                            🗑️ Delete Account
+                        </button>
+                    </li>
+                </ul>
             </div>
 
-            {{-- Tabs --}}
-            <div x-data="{ tab: 'info' }" class="bg-white dark:bg-gray-900 rounded-2xl shadow">
-                <div class="border-b flex space-x-6 px-6">
-                    <button @click="tab = 'info'" 
-                        :class="tab === 'info' ? 'border-indigo-500 text-indigo-600' : 'border-transparent text-gray-500'" 
-                        class="py-4 border-b-2 font-medium">
-                        Profile Info
-                    </button>
-                    <button @click="tab = 'password'" 
-                        :class="tab === 'password' ? 'border-indigo-500 text-indigo-600' : 'border-transparent text-gray-500'" 
-                        class="py-4 border-b-2 font-medium">
-                        Change Password
-                    </button>
-                    <button @click="tab = 'delete'" 
-                        :class="tab === 'delete' ? 'border-red-500 text-red-600' : 'border-transparent text-gray-500'" 
-                        class="py-4 border-b-2 font-medium">
-                        Delete Account
-                    </button>
+            {{-- Content --}}
+            <div class="md:col-span-3 bg-white dark:bg-gray-900 rounded-xl shadow p-6">
+                {{-- Profile Info --}}
+                <div x-show="tab === 'info'">
+                    @include('profile.partials.update-profile-information-form')
                 </div>
 
-                <div class="p-6">
-                    {{-- Profile Info --}}
-                    <div x-show="tab === 'info'">
-                        @include('profile.partials.update-profile-information-form')
-                    </div>
+                {{-- Change Password --}}
+                <div x-show="tab === 'password'" x-cloak>
+                    @include('profile.partials.update-password-form')
+                </div>
 
-                    {{-- Change Password --}}
-                    <div x-show="tab === 'password'" x-cloak>
-                        @include('profile.partials.update-password-form')
-                    </div>
-
-                    {{-- Delete Account --}}
-                    <div x-show="tab === 'delete'" x-cloak>
-                        @include('profile.partials.delete-user-form')
-                    </div>
+                {{-- Delete Account --}}
+                <div x-show="tab === 'delete'" x-cloak>
+                    @include('profile.partials.delete-user-form')
                 </div>
             </div>
-
         </div>
     </div>
 </x-app-layout>
