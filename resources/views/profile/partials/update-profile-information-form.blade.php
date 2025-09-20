@@ -47,6 +47,18 @@
             @endif
         </div>
 
+        <!-- Bio -->
+<div class="col-span-6 sm:col-span-6">
+    <label for="bio" class="block text-sm font-medium text-gray-700 dark:text-gray-300">
+        📝 Bio
+    </label>
+    <textarea id="bio" name="bio" rows="4"
+        class="mt-1 block w-full rounded-lg border-gray-300 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm"
+    >{{ old('bio', $user->bio) }}</textarea>
+    <p class="mt-1 text-xs text-gray-400">Ceritakan sedikit tentang dirimu (opsional).</p>
+</div>
+
+
         <div class="flex items-center gap-4">
             <x-primary-button>{{ __('Save') }}</x-primary-button>
 
