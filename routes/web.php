@@ -8,6 +8,7 @@ use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\CommentController;
 use App\Http\Controllers\UserController;
+use App\Http\Controllers\MessageController;
 
 Route::get('/', function () {
     return view('welcome');
@@ -55,6 +56,13 @@ Route::post('/threads/{thread}/comments', [CommentController::class, 'store'])
 
 //relasi ke profile user
 Route::get('/users/{user}', [UserController::class, 'show'])->name('users.show');
+
+//massage
+Route::middleware(['auth'])->group(function () {
+    Route::get('/chat/{user}', [MessageController::class, 'index'])->name('chat.show');
+    Route::post('/chat/{user}', [MessageController::class, 'store'])->name('chat.store');
+});
+
 
 
 require __DIR__.'/auth.php';
