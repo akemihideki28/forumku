@@ -57,6 +57,7 @@ class ProfileController extends Controller
 
         return Redirect::to('/');
     }
+    //gambar avatar profile 
      public function updateAvatar(Request $request)
     {
         $request->validate([
