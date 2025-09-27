@@ -14,12 +14,19 @@ class ProfileController extends Controller
     /**
      * Display the user's profile form.
      */
-    public function edit(Request $request): View
-    {
-        return view('profile.edit', [
-            'user' => $request->user(),
-        ]);
-    }
+public function edit(Request $request): View
+{
+    $user = $request->user();
+
+    // ambil semua thread user, urutkan dari terbaru
+    $threads = $user->threads()->latest()->get();
+
+    return view('profile.edit', [
+        'user' => $user,
+        'threads' => $threads,
+    ]);
+}
+
 
     /**
      * Update the user's profile information.

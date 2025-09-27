@@ -6,8 +6,11 @@ use App\Models\User;
 
 class UserController extends Controller
 {
-    public function show(User $user)
+     public function show(User $user)
     {
-        return view('users.show', compact('user'));
+        // Ambil semua thread yg dibuat oleh user ini
+        $threads = $user->threads()->latest()->get();
+
+        return view('users.show', compact('user', 'threads'));
     }
 }
