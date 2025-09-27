@@ -5,7 +5,7 @@
         <a href="{{ route('dashboard') }}" 
         class="flex items-center text-2xl font-bold text-gray-800 dark:text-white hover:text-blue-600 dark:hover:text-blue-400 transition-colors duration-200">
 <span class="mr-2">
-    <img src="{{ asset('images/Mozi.png') }}" alt="Mozi Logo" class="w-20 h-20 inline">
+    <img src="{{ asset('images/Gambar Logo forum baru.png') }}" alt="Mozi Logo" class="w-20 h-20 inline">
 </span>
 
 
