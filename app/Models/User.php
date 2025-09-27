@@ -57,4 +57,10 @@ class User extends Authenticatable
     {
         return $this->hasMany(Comment::class);
     }
+    // 🔹 Relasi ke favorit
+    public function favorites()
+    {
+        return $this->belongsToMany(Thread::class, 'favorites')->withTimestamps();
+    }
+
 }

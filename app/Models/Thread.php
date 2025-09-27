@@ -33,5 +33,11 @@ class Thread extends Model
     {
         return $this->hasMany(Comment::class);
     }
+    //favorite thread
+    public function favoritedBy()
+    {
+        return $this->belongsToMany(User::class, 'favorites')->withTimestamps();
+    }
+
 
 }
