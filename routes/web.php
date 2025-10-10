@@ -11,16 +11,19 @@ use App\Http\Controllers\UserController;
 use App\Http\Controllers\MessageController;
 use App\Http\Controllers\FavoriteController;
 
+
 Route::get('/', function () {
     return view('welcome');
 })->name('home');
 
 // Semua route yang butuh login & verified
 Route::middleware(['auth', 'verified'])->group(function () {
-    // Dashboard
-    Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
+    // Dashboard - HANYA UNTUK OWNER DAN VIP
+    Route::get('/dashboard', [DashboardController::class, 'index'])
+        ->name('dashboard')
+        ->middleware('role:owner,vip');
 
-    // Forum - DIPERBAIKI
+    // Forum - BISA DIAKSES SEMUA USER YANG LOGIN
     Route::get('/forum', [ForumController::class, 'index'])->name('forum.index');
     Route::get('/forum/create', [ForumController::class, 'create'])->name('forum.create');
     Route::post('/forum', [ForumController::class, 'store'])->name('forum.store');
@@ -41,7 +44,6 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::post('/', [CategoryController::class, 'store'])->name('store');
     });
     Route::resource('categories', CategoryController::class);
-
 
     // Notifications
     Route::prefix('notifications')->name('notifications.')->group(function () {
@@ -70,6 +72,18 @@ Route::middleware('auth')->group(function () {
     Route::delete('/threads/{thread}/favorite', [FavoriteController::class, 'destroy'])->name('threads.unfavorite');
 });
 
+//rute role
+Route::get('/owner', function () {
+    return 'Halo Owner!';
+})->middleware(['auth', 'role:owner']);
+
+Route::get('/vip', function () {
+    return 'Halo VIP!';
+})->middleware(['auth', 'role:vip']);
+
+Route::get('/member', function () {
+    return 'Halo Member!';
+})->middleware(['auth', 'role:member']);
 
 
 

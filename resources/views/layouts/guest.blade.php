@@ -40,7 +40,7 @@
             
             <div>
                 <a href="/" class="text-4xl font-bold text-white">
-                    Mozi
+                    KYUKA
                 </a>
             </div>
 

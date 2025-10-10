@@ -28,7 +28,15 @@ class AuthenticatedSessionController extends Controller
 
         $request->session()->regenerate();
 
-        return redirect()->intended(route('dashboard', absolute: false));
+        // Redirect berdasarkan role user
+        $user = Auth::user();
+        
+        if (in_array($user->role, ['owner', 'vip'])) {
+            return redirect()->intended(route('dashboard', absolute: false));
+        }
+        
+        // Member dan role lainnya ke forum
+        return redirect()->intended(route('forum.index', absolute: false));
     }
 
     /**

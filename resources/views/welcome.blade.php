@@ -36,9 +36,16 @@
                 <a href="/" class="text-2xl font-extrabold bg-gradient-to-r from-indigo-500 via-purple-500 to-pink-500 bg-clip-text text-transparent">KYUKA</a>
                 <nav class="flex items-center gap-4 text-sm">
                     @auth
-                        <a href="{{ url('/dashboard') }}" class="px-4 py-2 bg-indigo-600 text-white rounded-md hover:bg-indigo-700 transition duration-300">
-                            Dashboard
-                        </a>
+                        {{-- Redirect berdasarkan role --}}
+                        @if(in_array(auth()->user()->role, ['owner', 'vip']))
+                            <a href="{{ route('dashboard') }}" class="px-4 py-2 bg-indigo-600 text-white rounded-md hover:bg-indigo-700 transition duration-300">
+                                Dashboard
+                            </a>
+                        @else
+                            <a href="{{ route('forum.index') }}" class="px-4 py-2 bg-indigo-600 text-white rounded-md hover:bg-indigo-700 transition duration-300">
+                                Forum
+                            </a>
+                        @endif
                     @else
                         <a href="{{ route('login') }}" class="font-semibold text-gray-600 hover:text-indigo-600 dark:text-gray-300 dark:hover:text-white transition duration-300">
                             Masuk
@@ -61,9 +68,16 @@
                         Jelajahi topik, bagikan pengetahuan, dan bangun koneksi dalam komunitas kami yang terus berkembang.
                     </p>
                     <div class="mt-8" data-aos="fade-up" data-aos-delay="400">
-                        <a href="{{ route('register') }}" class="px-8 py-4 bg-indigo-600 text-white font-bold rounded-lg hover:bg-indigo-700 transition duration-300 transform hover:scale-105 shadow-xl shadow-indigo-500/50">
-                            Mulai Berkontribusi
-                        </a>
+                        @auth
+                            {{-- Jika sudah login, langsung ke forum --}}
+                            <a href="{{ route('forum.index') }}" class="px-8 py-4 bg-indigo-600 text-white font-bold rounded-lg hover:bg-indigo-700 transition duration-300 transform hover:scale-105 shadow-xl shadow-indigo-500/50">
+                                Lihat Forum
+                            </a>
+                        @else
+                            <a href="{{ route('register') }}" class="px-8 py-4 bg-indigo-600 text-white font-bold rounded-lg hover:bg-indigo-700 transition duration-300 transform hover:scale-105 shadow-xl shadow-indigo-500/50">
+                                Mulai Berkontribusi
+                            </a>
+                        @endauth
                     </div>
                 </section>
 
