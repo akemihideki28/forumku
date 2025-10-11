@@ -16,13 +16,18 @@
 
     {{-- Navigation Menu --}}
     <nav class="flex-grow p-4 space-y-2 overflow-y-auto">
-        {{-- Dashboard --}}
-        <x-nav-link :href="route('dashboard')" :active="request()->routeIs('dashboard')" class="flex items-center px-3 py-2 rounded-lg transition-colors duration-200">
-            <svg class="w-5 h-5 mr-3 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"></path>
-            </svg>
-            <span>Dashboard</span>
-        </x-nav-link>
+       {{-- Dashboard --}}
+        @if(in_array(Auth::user()->role, ['owner', 'vip']))
+            <x-nav-link :href="route('dashboard')" :active="request()->routeIs('dashboard')" class="flex items-center px-3 py-2 rounded-lg transition-colors duration-200">
+                <svg class="w-5 h-5 mr-3 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6">
+                    </path>
+                </svg>
+                <span>Dashboard</span>
+            </x-nav-link>
+        @endif
+
 
         {{-- Forum --}}
         <x-nav-link :href="route('forum.index')" :active="request()->routeIs('forum.index*')" class="flex items-center px-3 py-2 rounded-lg transition-colors duration-200">
@@ -32,20 +37,45 @@
             <span>Forum</span>
         </x-nav-link>
 
-        {{-- Kategori --}}
-        <x-nav-link :href="route('categories.index')" :active="request()->routeIs('categories*')" class="flex items-center px-3 py-2 rounded-lg transition-colors duration-200">
-            <svg class="w-5 h-5 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"></path>
-            </svg>
-            <span>Kategori</span>
-        </x-nav-link>
+          {{-- Kategori - hanya untuk Owner & VIP --}}
+        @if(in_array(Auth::user()->role, ['owner', 'vip']))
+            <x-nav-link :href="route('categories.index')" :active="request()->routeIs('categories*')" class="flex items-center px-3 py-2 rounded-lg transition-colors duration-200">
+                <svg class="w-5 h-5 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"></path>
+                </svg>
+                <span>Kategori</span>
+            </x-nav-link>
+        @endif
 
-        {{-- Notifikasi --}}
-        <x-nav-link :href="route('notifications.index')" :active="request()->routeIs('notifications*')" class="flex items-center px-3 py-2 rounded-lg transition-colors duration-200">
+        {{-- Message (semua user login bisa lihat) --}}
+<x-nav-link :href="route('chat.index')" :active="request()->routeIs('chat.*')">
+    💬 <span>Pesan</span>
+</x-nav-link>
+
+
+
+      {{-- Notifikasi --}}
+        @php
+            $unreadCount = Auth::user()->unreadNotifications->count();
+        @endphp
+
+        <x-nav-link :href="route('notifications.index')" 
+            :active="request()->routeIs('notifications*')" 
+            class="flex items-center px-3 py-2 rounded-lg transition-colors duration-200 relative">
+
             <svg class="w-5 h-5 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"></path>
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" 
+                    d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"></path>
             </svg>
             <span>Notifikasi</span>
+
+            {{-- Badge jumlah notifikasi belum dibaca --}}
+            @if ($unreadCount > 0)
+                <span class="absolute top-1 right-2 bg-red-600 text-white text-xs font-bold px-2 py-0.5 rounded-full">
+                    {{ $unreadCount }}
+                </span>
+            @endif
         </x-nav-link>
 
 

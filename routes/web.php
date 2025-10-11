@@ -62,6 +62,9 @@ Route::get('/users/{user}', [UserController::class, 'show'])->name('users.show')
 
 //massage
 Route::middleware(['auth'])->group(function () {
+    //menampilkan daftar user untuk chat
+    Route::get('/chat', [MessageController::class, 'list'])->name('chat.index');
+    //menampilkan halaman chat dengan user tertentu
     Route::get('/chat/{user}', [MessageController::class, 'index'])->name('chat.show');
     Route::post('/chat/{user}', [MessageController::class, 'store'])->name('chat.store');
 });
