@@ -14,27 +14,20 @@ class Message extends Model
         'receiver_id',
         'message',
         'is_read',
+        'file_path',
+        'file_type',
     ];
 
-    /**
-     * Relasi ke pengirim pesan
-     */
     public function sender()
     {
         return $this->belongsTo(User::class, 'sender_id');
     }
 
-    /**
-     * Relasi ke penerima pesan
-     */
     public function receiver()
     {
         return $this->belongsTo(User::class, 'receiver_id');
     }
 
-    /**
-     * Scope untuk pesan antara dua user
-     */
     public function scopeBetween($query, $userId1, $userId2)
     {
         return $query->where(function ($q) use ($userId1, $userId2) {
