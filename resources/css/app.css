@@ -1,3 +1,132 @@
+/* resources/css/app.css */
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+/* Fallback gradient animation jika Rive gagal load */
+@keyframes gradient {
+    0% { 
+        background-position: 0% 50%; 
+    }
+    50% { 
+        background-position: 100% 50%; 
+    }
+    100% { 
+        background-position: 0% 50%; 
+    }
+}
+
+/* Class untuk fallback background */
+.fallback-gradient {
+    background: linear-gradient(-45deg, #a855f7, #6366f1, #22d3ee, #34d399);
+    background-size: 400% 400%;
+    animation: gradient 15s ease infinite;
+}
+
+/* Smooth scrolling */
+@layer base {
+    html {
+        scroll-behavior: smooth;
+        overflow-x: hidden;
+    }
+    
+    body {
+        @apply overflow-x-hidden;
+        margin: 0;
+        padding: 0;
+        min-height: 100vh;
+    }
+}
+
+/* Full Background Canvas Style - Desktop First */
+#riveBackgroundWelcome {
+    position: fixed;
+    top: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 120vw;
+    height: 100vh;
+    object-fit: cover;
+    z-index: 0;
+}
+
+/* Mobile optimization - hanya override yang perlu */
+@media (max-width: 640px) {
+    #riveBackgroundWelcome {
+        width: 100vw;
+        min-width: 100vw;
+        left: 0;
+        transform: none;
+    }
+    
+    /* Prevent horizontal scroll on mobile */
+    body {
+        position: relative;
+        overflow-x: hidden;
+        width: 100%;
+        max-width: 100vw;
+    }
+    
+    /* Touch-friendly minimum sizes */
+    a, button {
+        min-height: 44px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+    }
+}
+
+/* Tablet optimization */
+@media (min-width: 641px) and (max-width: 1024px) {
+    #riveBackgroundWelcome {
+        width: 115vw;
+    }
+}
+
+/* Custom utilities untuk glass effect */
+@layer utilities {
+    .glass-effect {
+        @apply bg-white/70 backdrop-blur-xl border border-white/30;
+    }
+    
+    .glass-light {
+        @apply bg-white/50 backdrop-blur-md border border-white/20;
+    }
+}
+
+/* Responsive canvas - mempertahankan proporsi */
+#riveAnimation {
+    display: block;
+    margin: 0 auto;
+}
+
+/* Prevent text selection flash pada mobile */
+@media (max-width: 640px) {
+    * {
+        -webkit-tap-highlight-color: transparent;
+        -webkit-touch-callout: none;
+    }
+    
+    /* Smooth font rendering di mobile */
+    body {
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
+    }
+}
+
+/* Safe area untuk device dengan notch (iPhone X+) */
+@supports (padding: max(0px)) {
+    body {
+        padding-left: max(0px, env(safe-area-inset-left));
+        padding-right: max(0px, env(safe-area-inset-right));
+    }
+}
+
+/* Optimasi performa animasi */
+@media (prefers-reduced-motion: reduce) {
+    * {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+    }
+}
