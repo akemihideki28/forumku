@@ -50,5 +50,19 @@
                 </div>
             </div>
         </div>
+            <div class="md:col-span-3">
+            <a href="http://localhost/sentiment-dashboard/index.php" target="_blank"
+               class="flex items-center justify-between bg-gradient-to-r from-orange-500 to-yellow-500 text-white rounded-2xl shadow-lg p-6 transform hover:scale-105 transition duration-300">
+                <div>
+                    <p class="text-sm font-medium opacity-80">Analisis Sentimen Komentar</p>
+                    <h3 class="text-xl font-bold mt-1">Buka Dashboard Naive Bayes →</h3>
+                </div>
+                <div class="p-3 bg-white/20 rounded-full">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/>
+                    </svg>
+                </div>
+            </a>
+        </div>
     </div>
 </x-app-layout>
