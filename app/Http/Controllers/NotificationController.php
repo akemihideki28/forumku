@@ -20,4 +20,23 @@ class NotificationController extends Controller
 
         return back();
     }
+
+    /**
+     * Tandai SEMUA notifikasi sebagai sudah dibaca sekaligus.
+     */
+    public function markAllAsRead()
+    {
+        auth()->user()->unreadNotifications->markAsRead();
+
+        return back();
+    }
+
+    public function unreadCount()
+    {
+        $count = auth()->user()->unreadNotifications()->count();
+
+        return response()->json([
+            'count' => $count,
+        ]);
+    }
 }

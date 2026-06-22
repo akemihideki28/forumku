@@ -55,13 +55,15 @@
 
 
 
-      {{-- Notifikasi --}}
+{{-- Notifikasi --}}
         @php
             $unreadCount = Auth::user()->unreadNotifications->count();
         @endphp
 
         <x-nav-link :href="route('notifications.index')" 
             :active="request()->routeIs('notifications*')" 
+            id="notif-nav-link"
+            data-unread-url="{{ route('notifications.unread-count') }}"
             class="flex items-center px-3 py-2 rounded-lg transition-colors duration-200 relative">
 
             <svg class="w-5 h-5 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -70,14 +72,12 @@
             </svg>
             <span>Notifikasi</span>
 
-            {{-- Badge jumlah notifikasi belum dibaca --}}
-            @if ($unreadCount > 0)
-                <span class="absolute top-1 right-2 bg-red-600 text-white text-xs font-bold px-2 py-0.5 rounded-full">
-                    {{ $unreadCount }}
-                </span>
-            @endif
+            {{-- Badge jumlah notifikasi belum dibaca — auto update tiap 5 detik via JS --}}
+            <span id="notif-badge"
+                class="absolute top-1 right-2 bg-red-600 text-white text-xs font-bold px-2 py-0.5 rounded-full {{ $unreadCount > 0 ? '' : 'hidden' }}">
+                {{ $unreadCount }}
+            </span>
         </x-nav-link>
-
 
     </nav>
 

@@ -69,9 +69,23 @@
         {{-- Komentar --}}
         <div class="mt-8">
             <h3 class="text-lg font-semibold text-gray-800 dark:text-gray-200 mb-4">Komentar</h3>
-            <div class="space-y-4">
+
+            {{-- Notifikasi Sentimen --}}
+            <div id="sentiment-notif" class="hidden mb-4 rounded-xl p-4 flex items-start gap-3 border">
+                <span id="notif-icon" class="text-xl flex-shrink-0 mt-0.5"></span>
+                <div class="flex-1">
+                    <p id="notif-title" class="text-sm font-semibold"></p>
+                    <p id="notif-msg"   class="text-sm mt-0.5"></p>
+                    <p id="notif-quote" class="text-xs italic mt-1 text-gray-400 hidden"></p>
+                </div>
+                <button onclick="tutupNotif()" class="text-gray-400 hover:text-gray-600 text-lg leading-none">&times;</button>
+            </div>
+
+            {{-- Daftar Komentar --}}
+            <div class="space-y-4" id="comment-list">
                 @forelse ($thread->comments as $comment)
-                    <div class="flex gap-3 p-4 bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700">
+                    <div class="flex gap-3 p-4 bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700"
+                         id="comment-{{ $comment->id }}">
                         {{-- Avatar Komentator --}}
                         @if ($comment->user->avatar)
                             <img src="{{ asset('storage/' . $comment->user->avatar) }}" alt="{{ $comment->user->name }}"
@@ -89,28 +103,54 @@
                                 <p class="text-sm font-medium text-gray-900 dark:text-gray-100">
                                     {{ $comment->user->name }}
                                 </p>
-                                <span class="text-xs text-gray-500">{{ $comment->created_at->diffForHumans() }}</span>
+                                <div class="flex items-center gap-3">
+                                    <span class="text-xs text-gray-500">{{ $comment->created_at->diffForHumans() }}</span>
+                                    {{-- Tombol hapus: muncul untuk pemilik komentar atau owner thread --}}
+                                    @auth
+                                       @if(auth()->id() === $comment->user_id || auth()->id() === $thread->user_id || auth()->user()->role === 'owner')npm 
+                                            <button onclick="hapusKomentar({{ $comment->id }})"
+                                                    class="text-xs text-red-400 hover:text-red-600 transition">
+                                                🗑️ Hapus
+                                            </button>
+                                        @endif
+                                    @endauth
+                                </div>
                             </div>
                             <p class="mt-1 text-gray-700 dark:text-gray-300">{{ $comment->body }}</p>
                         </div>
                     </div>
                 @empty
-                    <p class="text-gray-500 dark:text-gray-400 italic">Belum ada komentar. Jadilah yang pertama! 🚀</p>
+                    <p class="text-gray-500 dark:text-gray-400 italic" id="empty-state">
+                        Belum ada komentar. Jadilah yang pertama! 🚀
+                    </p>
                 @endforelse
             </div>
 
-            {{-- Form tambah komentar --}}
+            {{-- Form Tambah Komentar --}}
             @auth
-                <form action="{{ route('comments.store', $thread) }}" method="POST" class="mt-6">
+                <form id="comment-form" class="mt-6" onsubmit="kirimKomentar(event)">
                     @csrf
-                    <textarea name="body" rows="3" 
-                              class="w-full rounded-xl border-gray-300 dark:border-gray-700 
-                                     dark:bg-gray-900 dark:text-gray-200 focus:ring-2 focus:ring-indigo-500" 
-                              placeholder="Tulis komentar kamu..."></textarea>
-                    <button type="submit" 
-                            class="mt-3 px-5 py-2 bg-indigo-600 hover:bg-indigo-700 text-white font-medium rounded-lg shadow transition">
-                        Kirim 💬
-                    </button>
+                    <textarea
+                        id="comment-body"
+                        name="body"
+                        rows="3"
+                        maxlength="500"
+                        class="w-full rounded-xl border-gray-300 dark:border-gray-700 
+                               dark:bg-gray-900 dark:text-gray-200 focus:ring-2 focus:ring-indigo-500"
+                        placeholder="Tulis komentar kamu..."></textarea>
+
+                    <div class="flex items-center justify-between mt-3">
+                        <span id="char-count" class="text-xs text-gray-400">0 / 500</span>
+                        <button type="submit" id="submit-btn"
+                                class="px-5 py-2 bg-indigo-600 hover:bg-indigo-700 text-white font-medium 
+                                       rounded-lg shadow transition disabled:opacity-50 disabled:cursor-not-allowed">
+                            Kirim 💬
+                        </button>
+                    </div>
+
+                    <p id="analyzing-text" class="hidden text-sm text-gray-400 mt-2">
+                        ⏳ Sedang menganalisis komentar...
+                    </p>
                 </form>
             @else
                 <p class="text-sm text-gray-500 mt-4">
@@ -119,4 +159,190 @@
             @endauth
         </div>
     </div>
+
+    @auth
+    <script>
+        const STORE_URL = "{{ route('comments.store', $thread) }}";
+        const CSRF      = "{{ csrf_token() }}";
+
+        // Hitung karakter
+        document.getElementById('comment-body').addEventListener('input', function () {
+            document.getElementById('char-count').textContent = this.value.length + ' / 500';
+        });
+
+        async function kirimKomentar(e) {
+            e.preventDefault();
+
+            const textarea  = document.getElementById('comment-body');
+            const submitBtn = document.getElementById('submit-btn');
+            const analyzing = document.getElementById('analyzing-text');
+            const body      = textarea.value.trim();
+
+            if (!body) return;
+
+            submitBtn.disabled = true;
+            analyzing.classList.remove('hidden');
+            tutupNotif();
+
+            try {
+                const res = await fetch(STORE_URL, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type' : 'application/json',
+                        'X-CSRF-TOKEN' : CSRF,
+                        'Accept'       : 'application/json',
+                    },
+                    body: JSON.stringify({ body }),
+                });
+
+                const data = await res.json();
+
+                if (data.status === 'rejected') {
+                    tampilNotif('danger', '🚫 Komentar Tidak Dapat Dikirim', data.message, body);
+
+                } else if (data.status === 'review') {
+                    tampilNotif('warning', '⚠️ Komentar Perlu Ditinjau',
+                        'Komentar kamu bersifat ambigu dan sedang ditinjau moderator.', body);
+                    tambahKomentar(data.comment, true);
+                    textarea.value = '';
+                    document.getElementById('char-count').textContent = '0 / 500';
+
+                } else {
+                    tambahKomentar(data.comment, false);
+                    textarea.value = '';
+                    document.getElementById('char-count').textContent = '0 / 500';
+                }
+
+            } catch (err) {
+                console.error(err);
+                tampilNotif('warning', '⚠️ Terjadi Kesalahan',
+                    'Gagal mengirim komentar. Coba beberapa saat lagi.', null);
+            } finally {
+                submitBtn.disabled = false;
+                analyzing.classList.add('hidden');
+            }
+        }
+
+        function tambahKomentar(comment, isReview) {
+            const empty = document.getElementById('empty-state');
+            if (empty) empty.remove();
+
+            const avatar = comment.user.avatar
+                ? `<img src="${comment.user.avatar}" alt="${esc(comment.user.name)}"
+                       class="w-10 h-10 rounded-full object-cover shadow-md">`
+                : `<div class="w-10 h-10 rounded-full bg-gradient-to-r from-indigo-500 to-purple-500
+                               flex items-center justify-center text-white font-bold">
+                       ${esc(comment.user.initial)}
+                   </div>`;
+
+            const reviewBadge = isReview
+                ? `<span class="ml-2 text-xs bg-yellow-100 text-yellow-700 px-2 py-0.5 rounded-full">
+                       Menunggu Tinjauan
+                   </span>`
+                : '';
+
+            const borderClass = isReview
+                ? 'border-yellow-300 dark:border-yellow-600'
+                : 'border-gray-200 dark:border-gray-700';
+
+            const html = `
+                <div class="flex gap-3 p-4 bg-white dark:bg-gray-800 rounded-xl shadow-sm border ${borderClass}"
+                     id="comment-${comment.id}" style="animation: fadeIn .3s ease">
+                    ${avatar}
+                    <div class="flex-1">
+                        <div class="flex items-center justify-between">
+                            <p class="text-sm font-medium text-gray-900 dark:text-gray-100">
+                                ${esc(comment.user.name)} ${reviewBadge}
+                            </p>
+                            <div class="flex items-center gap-3">
+                                <span class="text-xs text-gray-500">${esc(comment.created_at)}</span>
+                                <button onclick="hapusKomentar(${comment.id})"
+                                        class="text-xs text-red-400 hover:text-red-600 transition">
+                                    🗑️ Hapus
+                                </button>
+                            </div>
+                        </div>
+                        <p class="mt-1 text-gray-700 dark:text-gray-300">${esc(comment.body)}</p>
+                    </div>
+                </div>`;
+
+            document.getElementById('comment-list').insertAdjacentHTML('beforeend', html);
+        }
+
+        async function hapusKomentar(id) {
+            if (!confirm('Hapus komentar ini?')) return;
+
+            try {
+                const res = await fetch(`/comments/${id}`, {
+                    method: 'DELETE',
+                    headers: {
+                        'X-CSRF-TOKEN' : CSRF,
+                        'Accept'       : 'application/json',
+                    },
+                });
+
+                if (res.ok) {
+                    const el = document.getElementById('comment-' + id);
+                    if (el) el.remove();
+                } else {
+                    alert('Tidak bisa menghapus komentar ini.');
+                }
+            } catch (err) {
+                console.error(err);
+                alert('Gagal menghapus komentar.');
+            }
+        }
+
+        function tampilNotif(type, title, msg, quote) {
+            const notif    = document.getElementById('sentiment-notif');
+            const isDanger = type === 'danger';
+
+            notif.className = `mb-4 rounded-xl p-4 flex items-start gap-3 border ${
+                isDanger
+                    ? 'bg-red-50 border-red-200 dark:bg-red-900/20 dark:border-red-700'
+                    : 'bg-yellow-50 border-yellow-200 dark:bg-yellow-900/20 dark:border-yellow-700'
+            }`;
+
+            document.getElementById('notif-title').textContent = title;
+            document.getElementById('notif-title').className   =
+                `text-sm font-semibold ${isDanger ? 'text-red-700 dark:text-red-400' : 'text-yellow-700 dark:text-yellow-400'}`;
+
+            document.getElementById('notif-msg').textContent = msg;
+            document.getElementById('notif-msg').className   =
+                `text-sm mt-0.5 ${isDanger ? 'text-red-600 dark:text-red-300' : 'text-yellow-600 dark:text-yellow-300'}`;
+
+            const quoteEl = document.getElementById('notif-quote');
+            if (quote) {
+                quoteEl.textContent = `"${quote.substring(0, 100)}${quote.length > 100 ? '…' : ''}"`;
+                quoteEl.classList.remove('hidden');
+            } else {
+                quoteEl.classList.add('hidden');
+            }
+
+            notif.classList.remove('hidden');
+            notif.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+
+            if (!isDanger) setTimeout(tutupNotif, 8000);
+        }
+
+        function tutupNotif() {
+            document.getElementById('sentiment-notif').classList.add('hidden');
+        }
+
+        function esc(str) {
+            if (!str) return '';
+            const d = document.createElement('div');
+            d.appendChild(document.createTextNode(String(str)));
+            return d.innerHTML;
+        }
+    </script>
+
+    <style>
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+    @endauth
+
 </x-app-layout>

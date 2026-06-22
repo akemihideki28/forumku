@@ -47,12 +47,17 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::prefix('notifications')->name('notifications.')->group(function () {
         Route::get('/', [NotificationController::class, 'index'])->name('index');
         Route::post('/{id}/read', [NotificationController::class, 'markAsRead'])->name('read');
+        Route::get('/unread-count', [NotificationController::class, 'unreadCount'])->name('unread-count');
+        Route::post('/read-all', [NotificationController::class, 'markAllAsRead'])->name('read-all');
     });
 });
 
 //komentar
 Route::post('/threads/{thread}/comments', [CommentController::class, 'store'])
     ->name('comments.store')
+    ->middleware('auth');
+Route::delete('/comments/{comment}', [CommentController::class, 'destroy'])
+    ->name('comments.destroy')
     ->middleware('auth');
 
 //relasi ke profile user

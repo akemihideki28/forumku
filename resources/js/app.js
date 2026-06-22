@@ -8,6 +8,7 @@ window.Alpine = Alpine;
 Alpine.start();
 
 import './chat.js';
+import './notifications.js';
 import lottie from 'lottie-web';
 
 // Import Rive
