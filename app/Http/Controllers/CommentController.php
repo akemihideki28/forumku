@@ -13,6 +13,25 @@ class CommentController extends Controller
 {
     public function store(Request $request, Thread $thread)
     {
+         // Cek apakah user sedang di-mute
+    $activeMute = auth()->user()->sanctions()
+        ->where('type', 'mute')
+        ->where('is_active', true)
+        ->latest()
+        ->first();
+
+    if ($activeMute) {
+        // Kalau sudah lewat waktu mute-nya, otomatis non-aktifkan
+        if ($activeMute->isExpired()) {
+            $activeMute->update(['is_active' => false]);
+        } else {
+            return response()->json([
+                'status'  => 'rejected',
+                'message' => 'Kamu sedang di-mute dan tidak bisa mengirim komentar. Alasan: ' . $activeMute->reason
+                    . ' (berakhir: ' . $activeMute->expires_at->translatedFormat('d F Y, H:i') . ')',
+            ], 403);
+        }
+    }
         $request->validate([
             'body' => 'required|string|max:500',
         ]);

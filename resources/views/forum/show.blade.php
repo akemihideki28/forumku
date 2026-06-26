@@ -100,17 +100,26 @@
                         {{-- Isi Komentar --}}
                         <div class="flex-1">
                             <div class="flex items-center justify-between">
-                                <p class="text-sm font-medium text-gray-900 dark:text-gray-100">
+                            <p class="text-sm font-medium text-gray-900 dark:text-gray-100">
+                                <a href="{{ route('users.show', $comment->user) }}" class="hover:underline hover:text-indigo-600">
                                     {{ $comment->user->name }}
-                                </p>
+                                </a>
+                            </p>
                                 <div class="flex items-center gap-3">
                                     <span class="text-xs text-gray-500">{{ $comment->created_at->diffForHumans() }}</span>
                                     {{-- Tombol hapus: muncul untuk pemilik komentar atau owner thread --}}
                                     @auth
-                                       @if(auth()->id() === $comment->user_id || auth()->id() === $thread->user_id || auth()->user()->role === 'owner')npm 
+                                    @if(auth()->id() === $comment->user_id || auth()->id() === $thread->user_id || auth()->user()->role === 'owner')
                                             <button onclick="hapusKomentar({{ $comment->id }})"
                                                     class="text-xs text-red-400 hover:text-red-600 transition">
                                                 🗑️ Hapus
+                                            </button>
+                                        @endif
+
+                                        @if(auth()->user()->role === 'owner' && auth()->id() !== $comment->user_id)
+                                            <button onclick="bukaSanksiModal({{ $comment->user_id }}, '{{ $comment->user->name }}')"
+                                                    class="text-xs text-orange-500 hover:text-orange-700 transition">
+                                                ⚠️ Sanksi
                                             </button>
                                         @endif
                                     @endauth
@@ -251,9 +260,9 @@
                     ${avatar}
                     <div class="flex-1">
                         <div class="flex items-center justify-between">
-                            <p class="text-sm font-medium text-gray-900 dark:text-gray-100">
-                                ${esc(comment.user.name)} ${reviewBadge}
-                            </p>
+                        <p class="text-sm font-medium text-gray-900 dark:text-gray-100">
+                            <a href="/users/${comment.user.id}" class="hover:underline hover:text-indigo-600">${esc(comment.user.name)}</a> ${reviewBadge}
+                        </p>
                             <div class="flex items-center gap-3">
                                 <span class="text-xs text-gray-500">${esc(comment.created_at)}</span>
                                 <button onclick="hapusKomentar(${comment.id})"
@@ -337,12 +346,138 @@
         }
     </script>
 
-    <style>
+<style>
         @keyframes fadeIn {
             from { opacity: 0; transform: translateY(6px); }
             to   { opacity: 1; transform: translateY(0); }
         }
     </style>
+
+    {{-- Modal Sanksi Cepat --}}
+    @if(auth()->user()->role === 'owner')
+    <div id="sanksi-modal" class="hidden fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+        <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-xl max-w-md w-full p-6">
+            <div class="flex items-center justify-between mb-4">
+                <h3 class="text-lg font-semibold text-gray-800 dark:text-gray-100">
+                    ⚠️ Beri Sanksi ke <span id="sanksi-username" class="text-orange-500"></span>
+                </h3>
+                <button onclick="tutupSanksiModal()" class="text-gray-400 hover:text-gray-600 text-xl leading-none">&times;</button>
+            </div>
+
+            <div id="sanksi-result" class="hidden mb-3 text-sm rounded-lg p-3"></div>
+
+            <form id="sanksi-form" onsubmit="submitSanksi(event)" class="space-y-3">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Jenis Sanksi</label>
+                    <select id="sanksi-type" name="type" required
+                            onchange="toggleDurasiField()"
+                            class="w-full rounded-lg border-gray-300 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-200">
+                        <option value="mute">Mute (tidak bisa komentar)</option>
+                        <option value="ban_temporary">Banned Sementara</option>
+                        <option value="ban_permanent">Banned Permanen</option>
+                    </select>
+                </div>
+
+                <div id="sanksi-durasi-field">
+                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Durasi (jam)</label>
+                    <input type="number" id="sanksi-durasi" name="duration" min="1" value="24"
+                           class="w-full rounded-lg border-gray-300 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-200">
+                </div>
+
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Alasan</label>
+                    <textarea id="sanksi-reason" name="reason" rows="3" required minlength="5"
+                              placeholder="Jelaskan alasan pemberian sanksi..."
+                              class="w-full rounded-lg border-gray-300 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-200"></textarea>
+                </div>
+
+                <div class="flex gap-2 pt-2">
+                    <button type="submit" id="sanksi-submit-btn"
+                            class="flex-1 px-4 py-2 bg-red-600 hover:bg-red-700 text-white font-semibold rounded-lg shadow transition">
+                        Terapkan Sanksi
+                    </button>
+                    <button type="button" onclick="tutupSanksiModal()"
+                            class="px-4 py-2 bg-gray-200 dark:bg-gray-700 text-gray-700 dark:text-gray-200 rounded-lg transition">
+                        Batal
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        let sanksiUserId = null;
+        const CSRF_SANKSI = "{{ csrf_token() }}";
+
+        function bukaSanksiModal(userId, userName) {
+            sanksiUserId = userId;
+            document.getElementById('sanksi-username').textContent = userName;
+            document.getElementById('sanksi-form').reset();
+            document.getElementById('sanksi-result').classList.add('hidden');
+            document.getElementById('sanksi-modal').classList.remove('hidden');
+        }
+
+        function tutupSanksiModal() {
+            document.getElementById('sanksi-modal').classList.add('hidden');
+            sanksiUserId = null;
+        }
+
+        function toggleDurasiField() {
+            const type = document.getElementById('sanksi-type').value;
+            document.getElementById('sanksi-durasi-field').style.display =
+                type === 'ban_permanent' ? 'none' : 'block';
+        }
+
+        async function submitSanksi(e) {
+            e.preventDefault();
+            if (!sanksiUserId) return;
+
+            const submitBtn = document.getElementById('sanksi-submit-btn');
+            const resultBox  = document.getElementById('sanksi-result');
+
+            const formData = {
+                type: document.getElementById('sanksi-type').value,
+                reason: document.getElementById('sanksi-reason').value,
+                duration: document.getElementById('sanksi-durasi').value,
+            };
+
+            submitBtn.disabled = true;
+            submitBtn.textContent = 'Menerapkan...';
+
+            try {
+                const res = await fetch(`/users/${sanksiUserId}/sanction`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRF-TOKEN': CSRF_SANKSI,
+                        'Accept': 'application/json',
+                    },
+                    body: JSON.stringify(formData),
+                });
+
+                const data = await res.json();
+
+                resultBox.classList.remove('hidden');
+                if (res.ok && data.success) {
+                    resultBox.className = 'mb-3 text-sm rounded-lg p-3 bg-green-50 text-green-700 dark:bg-green-900/20 dark:text-green-400';
+                    resultBox.textContent = data.message;
+                    setTimeout(() => tutupSanksiModal(), 1800);
+                } else {
+                    resultBox.className = 'mb-3 text-sm rounded-lg p-3 bg-red-50 text-red-700 dark:bg-red-900/20 dark:text-red-400';
+                    resultBox.textContent = data.message || data.error || 'Gagal menerapkan sanksi.';
+                }
+            } catch (err) {
+                resultBox.classList.remove('hidden');
+                resultBox.className = 'mb-3 text-sm rounded-lg p-3 bg-red-50 text-red-700 dark:bg-red-900/20 dark:text-red-400';
+                resultBox.textContent = 'Terjadi kesalahan jaringan.';
+            } finally {
+                submitBtn.disabled = false;
+                submitBtn.textContent = 'Terapkan Sanksi';
+            }
+        }
+    </script>
+    @endif
+
     @endauth
 
 </x-app-layout>

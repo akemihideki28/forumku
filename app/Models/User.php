@@ -22,6 +22,7 @@ class User extends Authenticatable
         'password',
         'bio',
         'role',
+        'is_active',
     ];
 
     /**
@@ -63,5 +64,21 @@ class User extends Authenticatable
     {
         return $this->belongsToMany(Thread::class, 'favorites')->withTimestamps();
     }
+    public function sanctions()
+{
+    return $this->hasMany(UserSanction::class);
+}
 
+public function activeMute()
+{
+    return $this->sanctions()->where('type', 'mute')->where('is_active', true)->latest()->first();
+}
+
+public function activeBan()
+{
+    return $this->sanctions()
+        ->whereIn('type', ['ban_temporary', 'ban_permanent'])
+        ->where('is_active', true)
+        ->latest()->first();
+}
 }

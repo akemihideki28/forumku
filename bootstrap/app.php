@@ -14,6 +14,7 @@ return Application::configure(basePath: dirname(__DIR__))
         // Tambahkan alias middleware di sini
         $middleware->alias([
             'role' => \App\Http\Middleware\RoleMiddleware::class,
+            'check.banned' => \App\Http\Middleware\CheckBanned::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions) {

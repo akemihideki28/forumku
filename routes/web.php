@@ -11,11 +11,12 @@ use App\Http\Controllers\UserController;
 use App\Http\Controllers\MessageController;
 use App\Http\Controllers\FavoriteController;
 use App\Http\Controllers\HomeController;
+use App\Http\Controllers\BannedController;
 
 Route::get('/', [HomeController::class, 'index'])->name('home');
 
 // Semua route yang butuh login & verified
-Route::middleware(['auth', 'verified'])->group(function () {
+Route::middleware(['auth', 'verified', 'check.banned'])->group(function () {
     // Dashboard - HANYA UNTUK OWNER DAN VIP
     Route::get('/dashboard', [DashboardController::class, 'index'])
         ->name('dashboard')
@@ -63,6 +64,11 @@ Route::delete('/comments/{comment}', [CommentController::class, 'destroy'])
 //relasi ke profile user
 Route::get('/users/{user}', [UserController::class, 'show'])->name('users.show');
 
+Route::middleware('auth')->group(function () {
+    Route::post('/users/{user}/sanction', [UserController::class, 'sanction'])->name('users.sanction');
+    Route::post('/users/{user}/revoke-sanction', [UserController::class, 'revokeSanction'])->name('users.revoke-sanction');
+});
+
 //massage
 Route::middleware(['auth'])->group(function () {
     //menampilkan daftar user untuk chat
@@ -90,6 +96,11 @@ Route::get('/vip', function () {
 Route::get('/member', function () {
     return 'Halo Member!';
 })->middleware(['auth', 'role:member']);
+
+//banned user
+Route::get('/banned', [BannedController::class, 'show'])
+    ->name('banned.show')
+    ->middleware('auth');
 
 
 
